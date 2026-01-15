@@ -1,0 +1,24 @@
+# Dépendances
+node_modules/
+
+# Build
+dist/
+build/
+
+# Variables d'environnement (ne jamais committer le .env réel)
+.env
+.env.local
+
+# Base de données
+*.sqlite
+
+# Couverture de tests
+coverage/
+
+# Uploads (garder le dossier, pas les fichiers)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
