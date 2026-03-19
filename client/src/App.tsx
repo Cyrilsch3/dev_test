@@ -11,6 +11,9 @@ import { MemberList } from './pages/members/MemberList'
 import { MemberDetail } from './pages/members/MemberDetail'
 import { MemberForm } from './pages/members/MemberForm'
 import { CourseTypeList } from './pages/courseTypes/CourseTypeList'
+import { CourseList } from './pages/courses/CourseList'
+import { CourseDetail } from './pages/courses/CourseDetail'
+import { CourseForm } from './pages/courses/CourseForm'
 
 export default function App() {
   return (
@@ -30,8 +33,12 @@ export default function App() {
           <Route path="/members/:id" element={<ProtectedRoute><MemberDetail /></ProtectedRoute>} />
           <Route path="/members/:id/modifier" element={<ProtectedRoute><MemberForm /></ProtectedRoute>} />
           <Route path="/course-types" element={<ProtectedRoute><CourseTypeList /></ProtectedRoute>} />
-          <Route path="/" element={<Navigate to="/families" replace />} />
-          <Route path="*" element={<Navigate to="/families" replace />} />
+          <Route path="/courses" element={<ProtectedRoute><CourseList /></ProtectedRoute>} />
+          <Route path="/courses/nouveau" element={<ProtectedRoute><CourseForm /></ProtectedRoute>} />
+          <Route path="/courses/:id" element={<ProtectedRoute><CourseDetail /></ProtectedRoute>} />
+          <Route path="/courses/:id/modifier" element={<ProtectedRoute><CourseForm /></ProtectedRoute>} />
+          <Route path="/" element={<Navigate to="/courses" replace />} />
+          <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
