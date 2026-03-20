@@ -27,13 +27,13 @@ export const computeFamilyBalance = async (familyId: string): Promise<number> =>
 };
 
 /**
- * Déduit un crédit depuis le lot disponible.
- * FIXME: le tri par createdAt ne garantit pas le vrai ordre FIFO (purchaseDate).
+ * Déduit un crédit (FIFO) depuis le lot le plus ancien avec remaining > 0.
+ * Retourne le creditPurchaseId utilisé, ou null si aucun crédit disponible.
  */
 export const deductCredit = async (member: Member): Promise<string | null> => {
   const allPurchases = await CreditPurchase.findAll({
     where: { familyId: member.familyId },
-    order: [['createdAt', 'ASC']],
+    order: [['purchaseDate', 'ASC'], ['createdAt', 'ASC']],
   });
 
   const creditPurchase = allPurchases.find(cp => cp.remaining > 0) || null;
