@@ -15,6 +15,7 @@ import { CourseList } from './pages/courses/CourseList'
 import { CourseDetail } from './pages/courses/CourseDetail'
 import { CourseForm } from './pages/courses/CourseForm'
 import { ActivityLog } from './pages/ActivityLog'
+import { Export } from './pages/Export'
 import { Import } from './pages/Import'
 
 export default function App() {
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/courses/:id/modifier" element={<ProtectedRoute><CourseForm /></ProtectedRoute>} />
           <Route path="/activity-log" element={<ProtectedRoute><ActivityLog /></ProtectedRoute>} />
           <Route path="/import" element={<ProtectedRoute><Import /></ProtectedRoute>} />
+          <Route path="/export" element={<ProtectedRoute><Export /></ProtectedRoute>} />
           <Route path="/" element={<Navigate to="/courses" replace />} />
           <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
