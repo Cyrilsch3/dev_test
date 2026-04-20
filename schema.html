@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schéma BDD — Club Sportif</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p  { font-size: 0.85rem; opacity: 0.8; margin-top: 2px; }
+    .trophy { font-size: 2rem; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px 40px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .dot {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .dot.pk   { background: #f59e0b; }
+    .dot.fk   { background: #60a5fa; }
+    .dot.uq   { background: #34d399; }
+    .dot.null { background: #6b7280; border: 1px dashed #9ca3af; }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 20px 40px;
+    }
+    .stat {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .stat-num  { font-size: 1.8rem; font-weight: 800; color: #60a5fa; }
+    .stat-label { font-size: 0.72rem; color: #64748b; margin-top: 2px; text-transform: uppercase; letter-spacing: .05em; }
+
+    .diagram-wrap {
+      padding: 30px 40px 40px;
+      overflow-x: auto;
+    }
+    .diagram-wrap .mermaid {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 30px;
+      border: 1px solid #334155;
+      min-width: 900px;
+    }
+
+    /* Mermaid dark theme override */
+    .mermaid svg { width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="trophy">🏆</div>
+  <div>
+    <h1>Schéma de la base de données — Club Sportif</h1>
+    <p>8 tables · SQLite / Sequelize · Diagramme Entité-Association (ERD)</p>
+  </div>
+</header>
+
+<div class="legend">
+  <span class="legend-item"><span class="dot pk"></span> PK — Clé primaire (UUID)</span>
+  <span class="legend-item"><span class="dot fk"></span> FK — Clé étrangère</span>
+  <span class="legend-item"><span class="dot uq"></span> UQ — Contrainte unique</span>
+  <span class="legend-item"><span class="dot null"></span> ? — Nullable / optionnel</span>
+  <span class="legend-item" style="margin-left:auto; color:#60a5fa">
+    || = exactement 1 &nbsp;·&nbsp; |o = zéro ou 1 &nbsp;·&nbsp; }o = zéro ou plusieurs &nbsp;·&nbsp; }| = un ou plusieurs
+  </span>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">8</div><div class="stat-label">Tables</div></div>
+  <div class="stat"><div class="stat-num">12</div><div class="stat-label">Relations</div></div>
+  <div class="stat"><div class="stat-num">54</div><div class="stat-label">Colonnes</div></div>
+  <div class="stat"><div class="stat-num">FIFO</div><div class="stat-label">Crédits</div></div>
+  <div class="stat"><div class="stat-num">JWT</div><div class="stat-label">Auth</div></div>
+</div>
+
+<div class="diagram-wrap">
+  <div class="mermaid">
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "primaryColor": "#1e40af",
+    "primaryTextColor": "#e2e8f0",
+    "primaryBorderColor": "#3b82f6",
+    "lineColor": "#64748b",
+    "secondaryColor": "#7c3aed",
+    "tertiaryColor": "#0f172a",
+    "edgeLabelBackground": "#1e293b",
+    "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  }
+}}%%
+erDiagram
+
+  USER {
+    uuid    id                 PK
+    string  email              "UQ · ex: admin@club.fr"
+    string  password           "bcrypt hash"
+    enum    role               "admin | coach | family"
+    string  firstName
+    string  lastName
+    boolean isActive           "default: true"
+    uuid    familyId           "FK? → Family (compte famille)"
+    boolean forcePasswordChange "default: false"
+  }
+
+  FAMILY {
+    uuid    id                 PK
+    string  name               "ex: Famille Dupont"
+    string  phone              "nullable"
+    string  email              "nullable"
+    text    address            "nullable"
+    boolean isActive           "default: true"
+    uuid    responsibleUserId  "FK? → User"
+  }
+
+  MEMBER {
+    uuid    id           PK
+    string  firstName
+    string  lastName
+    string  photo        "nullable · nom fichier /uploads/"
+    date    birthDate    "nullable"
+    float   weight       "nullable · kg"
+    boolean isActive     "default: true"
+    uuid    familyId     "FK → Family (obligatoire)"
+    boolean isAutonomous "default: false · compteur individuel"
+  }
+
+  CREDIT_PURCHASE {
+    uuid     id           PK
+    uuid     familyId     "FK? → Family (null si membre autonome)"
+    uuid     memberId     "FK? → Member (null si famille)"
+    integer  amount       "cours achetés ex: +10"
+    integer  remaining    "cours restants (peut décroître)"
+    string   note         "nullable · ex: Paiement espèces"
+    uuid     addedBy      "FK → User (admin qui a ajouté)"
+    datetime purchaseDate "default: now · ordre FIFO"
+  }
+
+  COURSE_TYPE {
+    uuid    id       PK
+    string  name     "UQ · ex: Judo"
+    string  color    "nullable · ex: #EF4444"
+    boolean isActive "default: true"
+  }
+
+  COURSE {
+    uuid   id           PK
+    date   date         "ex: 2026-04-10"
+    string time         "ex: 18:30"
+    uuid   courseTypeId "FK → CourseType"
+    uuid   createdBy    "FK → User (entraîneur/admin)"
+    text   notes        "nullable"
+  }
+
+  ATTENDANCE {
+    uuid     id               PK
+    uuid     courseId         "FK → Course"
+    uuid     memberId         "FK → Member"
+    uuid     creditPurchaseId "FK? → CreditPurchase (null = dette)"
+    datetime createdAt
+  }
+
+  ACTIVITY_LOG {
+    uuid   id         PK
+    uuid   userId     "FK? → User (null si action système)"
+    string action     "LOGIN | ADD_CREDITS | CREATE_COURSE | …"
+    text   details    "nullable · description lisible"
+    string targetType "nullable · ex: Family"
+    string targetId   "nullable · ex: uuid de la famille"
+    datetime createdAt
+  }
+
+  %% ── Relations ───────────────────────────────────────────────
+
+  FAMILY           ||--o|  USER           : "responsable (responsibleUserId)"
+  USER             ||--o{  FAMILY         : "compte famille (familyId)"
+
+  FAMILY           ||--|{  MEMBER         : "membres (familyId)"
+
+  FAMILY           ||--o{  CREDIT_PURCHASE : "crédits famille"
+  MEMBER           ||--o{  CREDIT_PURCHASE : "crédits autonomes (memberId)"
+  USER             ||--o{  CREDIT_PURCHASE : "ajouté par (addedBy)"
+
+  COURSE_TYPE      ||--|{  COURSE         : "type de cours"
+  USER             ||--o{  COURSE         : "créateur (createdBy)"
+
+  COURSE           ||--|{  ATTENDANCE     : "présences du cours"
+  MEMBER           ||--o{  ATTENDANCE     : "présences du membre"
+  CREDIT_PURCHASE  ||--o{  ATTENDANCE     : "crédit consommé (FIFO)"
+
+  USER             ||--o{  ACTIVITY_LOG   : "actions tracées"
+  </div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    er: {
+      diagramPadding: 30,
+      layoutDirection: 'TB',
+      minEntityWidth: 100,
+      minEntityHeight: 75,
+      entityPadding: 15,
+      useMaxWidth: true,
+    }
+  });
+</script>
+</body>
+</html>

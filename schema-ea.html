@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Schéma Entité-Association — Club Sportif</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #1e3a5f;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    p.subtitle {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+    }
+    .diagram-box {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 30px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .legend {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <h1>Schéma Entité-Association</h1>
+  <p class="subtitle">Club Sportif — Base de données PostgreSQL</p>
+
+  <div class="diagram-box">
+    <div class="mermaid">
+erDiagram
+
+    USERS {
+        UUID id PK
+        STRING email
+        STRING password
+        ENUM role
+        STRING firstName
+        STRING lastName
+        BOOLEAN isActive
+        UUID familyId FK
+        BOOLEAN forcePasswordChange
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    FAMILIES {
+        UUID id PK
+        STRING name
+        STRING phone
+        STRING email
+        TEXT address
+        BOOLEAN isActive
+        UUID responsibleUserId FK
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    MEMBERS {
+        UUID id PK
+        STRING firstName
+        STRING lastName
+        DATE birthDate
+        FLOAT weight
+        BOOLEAN isActive
+        BOOLEAN isAutonomous
+        UUID familyId FK
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    COURSE_TYPES {
+        UUID id PK
+        STRING name
+        STRING color
+        TEXT description
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    COURSES {
+        UUID id PK
+        DATE date
+        STRING time
+        TEXT notes
+        UUID courseTypeId FK
+        UUID createdBy FK
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    CREDIT_PURCHASES {
+        UUID id PK
+        UUID familyId FK
+        UUID memberId FK
+        INTEGER amount
+        INTEGER remaining
+        DATE purchaseDate
+        TEXT note
+        UUID addedBy FK
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    ATTENDANCES {
+        UUID id PK
+        UUID courseId FK
+        UUID memberId FK
+        UUID creditPurchaseId FK
+        DATE createdAt
+        DATE updatedAt
+    }
+
+    ACTIVITY_LOGS {
+        UUID id PK
+        UUID userId FK
+        STRING action
+        TEXT description
+        STRING entityType
+        UUID entityId
+        DATE createdAt
+    }
+
+    FAMILIES    ||--o{ MEMBERS          : "possède"
+    FAMILIES    ||--o{ CREDIT_PURCHASES : "achète des crédits"
+    FAMILIES    }o--|| USERS            : "responsable (responsibleUserId)"
+    FAMILIES    ||--o{ USERS            : "comptes famille (familyId)"
+    USERS       ||--o{ CREDIT_PURCHASES : "ajoute (addedBy)"
+    USERS       ||--o{ COURSES          : "crée (createdBy)"
+    USERS       ||--o{ ACTIVITY_LOGS    : "génère"
+    COURSE_TYPES ||--o{ COURSES         : "catégorise"
+    COURSES      ||--o{ ATTENDANCES     : "regroupe"
+    MEMBERS      ||--o{ ATTENDANCES     : "participe"
+    MEMBERS      ||--o{ CREDIT_PURCHASES : "crédits autonome (memberId)"
+    CREDIT_PURCHASES ||--o{ ATTENDANCES  : "consomme"
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="dot" style="background:#3b82f6"></div>
+        <span><strong>PK</strong> — Clé primaire (UUID)</span>
+      </div>
+      <div class="legend-item">
+        <div class="dot" style="background:#f59e0b"></div>
+        <span><strong>FK</strong> — Clé étrangère</span>
+      </div>
+      <div class="legend-item">
+        <span style="font-weight:600">||--o{</span>
+        <span>Un à plusieurs (1..N)</span>
+      </div>
+      <div class="legend-item">
+        <span style="font-weight:600">}o--||</span>
+        <span>Plusieurs à un (N..1)</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      er: {
+        diagramPadding: 30,
+        layoutDirection: 'TB',
+        minEntityWidth: 100,
+        minEntityHeight: 75,
+        entityPadding: 15,
+        useMaxWidth: true,
+      }
+    });
+  </script>
+</body>
+</html>
